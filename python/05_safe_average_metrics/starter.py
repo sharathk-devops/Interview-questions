@@ -19,19 +19,40 @@ def safe_average(values):
     pass
 
 
-def _run_samples():
-    print("Test 1:", safe_average([10, "20.5", None, True, "N/A", float("nan"), float("inf"), " 30 "]))
-    print("Test 2:", safe_average([None, "bad", False]))
-    print("Test 3:", safe_average(None))
+def _run_tests():
+    def check(vals, expected):
+        got = safe_average(vals)
+        return got == expected, f"expected {expected!r}, got {got!r}"
+
+    cases = [
+        ("Test 1: Mixed dirty values",         lambda: check([10, "20.5", None, True, "N/A", float("nan"), float("inf"), " 30 "], 20.17)),
+        ("Test 2: No valid numbers",           lambda: check([None, "bad", False], None)),
+        ("Test 3: None input",                 lambda: check(None, None)),
+        ("Test 4: Booleans must be ignored",   lambda: check([True, False, 10, 20], 15.0)),
+    ]
+    passed = 0
+    for label, fn in cases:
+        try:
+            ok, detail = fn()
+        except Exception as exc:
+            ok, detail = False, f"{type(exc).__name__}: {exc}"
+        if ok:
+            passed += 1
+            print(f"[PASS] {label}")
+        else:
+            print(f"[FAIL] {label} -> {detail}")
+    print(f"Result: {passed}/{len(cases)} tests passed")
+    return passed, len(cases)
 
 
 if __name__ == "__main__":
     buf = io.StringIO()
     err = ""
-    status = "OK"
+    status = "FAIL"
     try:
         with redirect_stdout(buf):
-            _run_samples()
+            passed, total = _run_tests()
+        status = f"PASS ({passed}/{total})" if passed == total else f"FAIL ({passed}/{total})"
     except Exception:
         status = "ERROR"
         err = traceback.format_exc()

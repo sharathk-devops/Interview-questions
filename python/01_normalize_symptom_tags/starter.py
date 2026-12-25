@@ -18,19 +18,40 @@ def normalize_symptoms(raw_text):
     pass
 
 
-def _run_samples():
-    print("Test 1:", normalize_symptoms("  Fever!,  mild   cough, FEVER , , head-ache?  "))
-    print("Test 2:", normalize_symptoms("   ,,,  "))
-    print("Test 3:", normalize_symptoms(None))
+def _run_tests():
+    def check(raw, expected):
+        got = normalize_symptoms(raw)
+        return got == expected, f"expected {expected!r}, got {got!r}"
+
+    cases = [
+        ("Test 1: Mixed case, spaces & punctuation", lambda: check("  Fever!,  mild   cough, FEVER , , head-ache?  ", ["fever", "mild cough", "headache"])),
+        ("Test 2: Blank & comma-only string",        lambda: check("   ,,,  ", [])),
+        ("Test 3: None input",                       lambda: check(None, [])),
+        ("Test 4: Order preserved with duplicates",  lambda: check("Cold, cough, COLD, fever, Cough", ["cold", "cough", "fever"])),
+    ]
+    passed = 0
+    for label, fn in cases:
+        try:
+            ok, detail = fn()
+        except Exception as exc:
+            ok, detail = False, f"{type(exc).__name__}: {exc}"
+        if ok:
+            passed += 1
+            print(f"[PASS] {label}")
+        else:
+            print(f"[FAIL] {label} -> {detail}")
+    print(f"Result: {passed}/{len(cases)} tests passed")
+    return passed, len(cases)
 
 
 if __name__ == "__main__":
     buf = io.StringIO()
     err = ""
-    status = "OK"
+    status = "FAIL"
     try:
         with redirect_stdout(buf):
-            _run_samples()
+            passed, total = _run_tests()
+        status = f"PASS ({passed}/{total})" if passed == total else f"FAIL ({passed}/{total})"
     except Exception:
         status = "ERROR"
         err = traceback.format_exc()

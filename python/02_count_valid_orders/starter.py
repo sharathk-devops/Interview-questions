@@ -17,8 +17,12 @@ def count_valid_orders(orders):
     pass
 
 
-def _run_samples():
-    orders = [
+def _run_tests():
+    def check(data, expected):
+        got = count_valid_orders(data)
+        return got == expected, f"expected {expected!r}, got {got!r}"
+
+    sample = [
         {"category": "Electronics", "status": "paid"},
         {"category": "Books", "status": "Cancelled"},
         {"category": "electronics ", "status": "shipped"},
@@ -26,17 +30,41 @@ def _run_samples():
         {"category": "Home", "status": "paid"},
         {"category": "", "status": "paid"},
     ]
-    print("Test 1:", count_valid_orders(orders))
-    print("Test 2:", count_valid_orders([{"category": "Books", "status": "cancelled"}]))
+    tie_sample = [
+        {"category": "Zebra", "status": "paid"},
+        {"category": "Alpha", "status": "paid"},
+        {"category": "alpha", "status": "paid"},
+        {"category": "zebra", "status": "paid"},
+    ]
+    cases = [
+        ("Test 1: Valid orders & top category",     lambda: check(sample, ({"electronics": 2, "books": 1, "home": 1}, "electronics"))),
+        ("Test 2: All cancelled",                   lambda: check([{"category": "Books", "status": "cancelled"}], ({}, None))),
+        ("Test 3: Alphabetical tie-breaker",        lambda: check(tie_sample, ({"zebra": 2, "alpha": 2}, "alpha"))),
+        ("Test 4: Empty & malformed records",       lambda: check([None, {}, {"category": 123, "status": "paid"}], ({}, None))),
+    ]
+    passed = 0
+    for label, fn in cases:
+        try:
+            ok, detail = fn()
+        except Exception as exc:
+            ok, detail = False, f"{type(exc).__name__}: {exc}"
+        if ok:
+            passed += 1
+            print(f"[PASS] {label}")
+        else:
+            print(f"[FAIL] {label} -> {detail}")
+    print(f"Result: {passed}/{len(cases)} tests passed")
+    return passed, len(cases)
 
 
 if __name__ == "__main__":
     buf = io.StringIO()
     err = ""
-    status = "OK"
+    status = "FAIL"
     try:
         with redirect_stdout(buf):
-            _run_samples()
+            passed, total = _run_tests()
+        status = f"PASS ({passed}/{total})" if passed == total else f"FAIL ({passed}/{total})"
     except Exception:
         status = "ERROR"
         err = traceback.format_exc()
