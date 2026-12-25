@@ -23,7 +23,7 @@ def make_zip():
             if not item.is_file():
                 continue
             rel = item.relative_to(ROOT)
-            if rel.name == ZIP_NAME or ".git" in rel.parts or "__pycache__" in rel.parts:
+            if rel.name == ZIP_NAME or ".git" in rel.parts or ".venv" in rel.parts or "__pycache__" in rel.parts:
                 continue
             zf.write(item, arcname=str(rel))
     print(f"[OK] Created archive: {zip_path.name} ({zip_path.stat().st_size:,} bytes)")

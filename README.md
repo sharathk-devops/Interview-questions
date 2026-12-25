@@ -23,7 +23,7 @@ Shared database files: `sql/schema.sql` and `sql/seed.sql`.
 | 3 | `sql/03_sql_top_loans_window/` | CTE & Window Functions (`DENSE_RANK()`) |
 
 ## How to Run (Auto-Records Every Attempt!)
-- **Python problem:** edit `starter.py` and run `python starter.py`
+- **Python problem:** edit `starter.py` and run `python run_tests.py`
 - **SQL problem:** edit `starter.sql` and run `python run_sql.py`
 
 Every run automatically saves your code, output, and timestamp to **`submissions/latest_answers.md`** and updates **`vinay_singh_answers.zip`**.
